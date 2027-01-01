@@ -1,9 +1,8 @@
-import { ConfigurationVariableValue, Release } from 'azure-devops-node-api/interfaces/ReleaseInterfaces';
-import { createWebApi, setReleaseVariableFromApi } from './api';
+import type { WebApi } from 'azure-devops-node-api';
+import type { IRequestOptions } from 'azure-devops-node-api/interfaces/common/VsoBaseInterfaces';
+import type { ConfigurationVariableValue, Release } from 'azure-devops-node-api/interfaces/ReleaseInterfaces';
 import { debug, getVariable, setVariable } from 'azure-pipelines-task-lib';
-
-import { IRequestOptions } from 'azure-devops-node-api/interfaces/common/VsoBaseInterfaces';
-import { WebApi } from 'azure-devops-node-api';
+import { createWebApi, setReleaseVariableFromApi } from './api';
 
 export function isVariable(name: string): boolean {
   return !!getVariable(name);
@@ -13,7 +12,7 @@ export function getVariableRequired(name: string, customMessage?: string): strin
   const value: string = getVariable(name) as string;
   if (!value) {
     console.log(customMessage);
-    console.error(name + ' env var not set. It is not found in the agent variables');
+    console.error(`${name} env var not set. It is not found in the agent variables`);
     throw new Error(`Variable required: ${name}`);
   }
   debug(`${name} = ${value}`);

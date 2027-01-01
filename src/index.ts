@@ -1,3 +1,10 @@
-export { setReleaseVariableFromApi, createWebApi, testConnection } from './api';
-export { isVariable, getVariableRequired, getProject, getWebApi, setReleaseVariable } from './task';
-export { banner, heading, retryFunction, retryPromise } from './utils';
+export { createWebApi, setReleaseVariableFromApi, testConnection } from './api';
+export { getProject, getVariableRequired, getWebApi, isVariable, setReleaseVariable } from './task';
+export {
+  banner,
+  heading,
+  type RetryOptions,
+  type RetryPromiseOptions,
+  retryFunction,
+  retryPromise
+} from './utils';
