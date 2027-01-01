@@ -1,13 +1,13 @@
-import { ConfigurationVariableValue, Release } from 'azure-devops-node-api/interfaces/ReleaseInterfaces';
-import { WebApi, getHandlerFromToken } from 'azure-devops-node-api';
+import { getHandlerFromToken, WebApi } from 'azure-devops-node-api';
+import type { IRequestOptions } from 'azure-devops-node-api/interfaces/common/VsoBaseInterfaces';
 
-import { ConnectionData } from 'azure-devops-node-api/interfaces/LocationsInterfaces';
-import { IReleaseApi } from 'azure-devops-node-api/ReleaseApi';
-import { IRequestOptions } from 'azure-devops-node-api/interfaces/common/VsoBaseInterfaces';
+import type { ConnectionData } from 'azure-devops-node-api/interfaces/LocationsInterfaces';
+import type { ConfigurationVariableValue, Release } from 'azure-devops-node-api/interfaces/ReleaseInterfaces';
+import type { IReleaseApi } from 'azure-devops-node-api/ReleaseApi';
 
 export async function testConnection(webApi: WebApi): Promise<ConnectionData> {
   const connData: ConnectionData = await webApi.connect();
-  const name = connData && connData.authenticatedUser && connData.authenticatedUser.providerDisplayName;
+  const name = connData?.authenticatedUser?.providerDisplayName;
   console.log(`Hello ${name}`);
   return connData;
 }

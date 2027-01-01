@@ -1,4 +1,9 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { banner, heading } from '../src/utils';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('banner', () => {
   it('should display a banner with the given title', () => {
@@ -11,15 +16,12 @@ describe('banner', () => {
       ''
     ];
 
-    const originalLog = console.log;
     const consoleOutput: string[] = [];
-    console.log = jest.fn((...args) => {
+    vi.spyOn(console, 'log').mockImplementation((...args) => {
       consoleOutput.push(args.join(' '));
     });
 
     banner(mockTitle);
-
-    console.log = originalLog;
 
     expect(consoleOutput).toEqual(expectedOutput);
   });
@@ -30,15 +32,12 @@ describe('heading', () => {
     const mockTitle = 'Test Heading';
     const expectedOutput = ['', '> Test Heading'];
 
-    const originalLog = console.log;
     const consoleOutput: string[] = [];
-    console.log = jest.fn((...args) => {
+    vi.spyOn(console, 'log').mockImplementation((...args) => {
       consoleOutput.push(args.join(' '));
     });
 
     heading(mockTitle);
-
-    console.log = originalLog;
 
     expect(consoleOutput).toEqual(expectedOutput);
   });

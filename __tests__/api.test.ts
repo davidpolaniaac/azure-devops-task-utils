@@ -1,13 +1,12 @@
 import * as azureApi from 'azure-devops-node-api';
-
+import type { ConnectionData } from 'azure-devops-node-api/interfaces/LocationsInterfaces';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createWebApi, setReleaseVariableFromApi, testConnection } from '../src/api';
 
-import { ConnectionData } from 'azure-devops-node-api/interfaces/LocationsInterfaces';
-
-jest.mock('azure-devops-node-api');
+vi.mock('azure-devops-node-api');
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
 });
 
 describe('testConnection', () => {
@@ -19,16 +18,17 @@ describe('testConnection', () => {
       }
     };
     const mockWebApi: any = {
-      connect: jest.fn(() => Promise.resolve(mockConnData))
+      connect: vi.fn(() => Promise.resolve(mockConnData))
     };
 
-    const logSpy = jest.spyOn(global.console, 'log');
+    const logSpy = vi.spyOn(global.console, 'log').mockImplementation(() => undefined);
 
     const result = await testConnection(mockWebApi);
 
     expect(mockWebApi.connect).toHaveBeenCalled();
     expect(result).toBe(mockConnData);
     expect(logSpy).toHaveBeenCalledWith(`Hello ${mockName}`);
+    logSpy.mockRestore();
   });
 });
 
@@ -36,9 +36,9 @@ describe('createWebApi', () => {
   it('should create a WebApi instance', () => {
     const mockServerUrl = 'https://example.com';
     const mockToken = 'mock-token';
-    const mockAuthHandler: any = jest.fn();
+    const mockAuthHandler: any = vi.fn();
 
-    const handler = jest.spyOn(azureApi, 'getHandlerFromToken').mockImplementation(() => mockAuthHandler);
+    const handler = vi.spyOn(azureApi, 'getHandlerFromToken').mockImplementation(() => mockAuthHandler);
 
     const result = createWebApi(mockServerUrl, mockToken, {});
 
@@ -51,7 +51,7 @@ describe('createWebApi', () => {
     const mockServerUrl = 'https://example.com';
     const mockToken = 'mock-token';
 
-    const handler = jest.spyOn(azureApi, 'getHandlerFromToken').mockImplementation(() => {
+    const handler = vi.spyOn(azureApi, 'getHandlerFromToken').mockImplementation(() => {
       throw mockError;
     });
 
@@ -72,11 +72,11 @@ describe('setReleaseVariableFromApi', () => {
       }
     };
     const mockReleaseApi = {
-      getRelease: jest.fn(() => Promise.resolve(mockRelease)),
-      updateRelease: jest.fn(() => Promise.resolve(mockRelease))
+      getRelease: vi.fn(() => Promise.resolve(mockRelease)),
+      updateRelease: vi.fn(() => Promise.resolve(mockRelease))
     };
     const mockWebApi = {
-      getReleaseApi: jest.fn(() => Promise.resolve(mockReleaseApi))
+      getReleaseApi: vi.fn(() => Promise.resolve(mockReleaseApi))
     };
 
     const result = await setReleaseVariableFromApi(
@@ -101,10 +101,10 @@ describe('setReleaseVariableFromApi', () => {
     const mockConfigurationVariable = { value: 'mock-value' };
     const mockRelease = {};
     const mockReleaseApi = {
-      getRelease: jest.fn(() => Promise.resolve(mockRelease))
+      getRelease: vi.fn(() => Promise.resolve(mockRelease))
     };
     const mockWebApi = {
-      getReleaseApi: jest.fn(() => Promise.resolve(mockReleaseApi))
+      getReleaseApi: vi.fn(() => Promise.resolve(mockReleaseApi))
     };
 
     await expect(
@@ -128,10 +128,10 @@ describe('setReleaseVariableFromApi', () => {
     const mockConfigurationVariable = { value: 'mock-value' };
     const mockError = new Error('Release API error');
     const mockReleaseApi = {
-      getRelease: jest.fn(() => Promise.reject(mockError))
+      getRelease: vi.fn(() => Promise.reject(mockError))
     };
     const mockWebApi = {
-      getReleaseApi: jest.fn(() => Promise.resolve(mockReleaseApi))
+      getReleaseApi: vi.fn(() => Promise.resolve(mockReleaseApi))
     };
 
     await expect(

@@ -1,19 +1,24 @@
-import { ConfigurationVariableValue, Release } from 'azure-devops-node-api/interfaces/ReleaseInterfaces';
+import type { ConfigurationVariableValue, Release } from 'azure-devops-node-api/interfaces/ReleaseInterfaces';
+import { getVariable, setVariable } from 'azure-pipelines-task-lib';
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 import { createWebApi, setReleaseVariableFromApi } from '../src/api';
 import { getProject, getVariableRequired, getWebApi, isVariable, setReleaseVariable } from '../src/task';
-import { getVariable, setVariable } from 'azure-pipelines-task-lib';
 
-jest.mock('azure-pipelines-task-lib');
-jest.mock('../src/api');
+vi.mock('azure-pipelines-task-lib');
+vi.mock('../src/api');
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  vi.clearAllMocks();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('isVariable', () => {
   it('should return true if the variable exists', () => {
     const mockVariableName = 'VAR_NAME';
-    (getVariable as jest.Mock).mockReturnValue('some value');
+    (getVariable as Mock).mockReturnValue('some value');
 
     const result = isVariable(mockVariableName);
 
@@ -23,7 +28,7 @@ describe('isVariable', () => {
 
   it('should return false if the variable does not exist', () => {
     const mockVariableName = 'VAR_NAME';
-    (getVariable as jest.Mock).mockReturnValue(undefined);
+    (getVariable as Mock).mockReturnValue(undefined);
 
     const result = isVariable(mockVariableName);
 
@@ -36,48 +41,48 @@ describe('getVariableRequired', () => {
   it('should return the variable value if it exists', () => {
     const mockVariableName = 'VAR_NAME';
     const mockVariableValue = 'some value';
-    (getVariable as jest.Mock).mockReturnValue(mockVariableValue);
-    console.log = jest.fn();
-    console.error = jest.fn();
+    (getVariable as Mock).mockReturnValue(mockVariableValue);
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     const result = getVariableRequired(mockVariableName);
 
     expect(getVariable).toHaveBeenCalledWith(mockVariableName);
-    expect(console.log).not.toHaveBeenCalled();
-    expect(console.error).not.toHaveBeenCalled();
+    expect(logSpy).not.toHaveBeenCalled();
+    expect(errorSpy).not.toHaveBeenCalled();
     expect(result).toBe(mockVariableValue);
   });
 
   it('should log an error and throw an error if the variable does not exist', () => {
     const mockVariableName = 'VAR_NAME';
-    (getVariable as jest.Mock).mockReturnValue(undefined);
-    console.log = jest.fn();
-    console.error = jest.fn();
+    (getVariable as Mock).mockReturnValue(undefined);
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     expect(() => getVariableRequired(mockVariableName)).toThrow('Variable required: VAR_NAME');
     expect(getVariable).toHaveBeenCalledWith(mockVariableName);
-    expect(console.log).toHaveBeenCalled();
-    expect(console.error).toHaveBeenCalled();
+    expect(logSpy).toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalled();
   });
 
   it('should log a custom message if provided and the variable does not exist', () => {
     const mockVariableName = 'VAR_NAME';
     const mockCustomMessage = 'Custom message';
-    (getVariable as jest.Mock).mockReturnValue(undefined);
-    console.log = jest.fn();
-    console.error = jest.fn();
+    (getVariable as Mock).mockReturnValue(undefined);
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
     expect(() => getVariableRequired(mockVariableName, mockCustomMessage)).toThrow('Variable required: VAR_NAME');
     expect(getVariable).toHaveBeenCalledWith(mockVariableName);
-    expect(console.log).toHaveBeenCalledWith(mockCustomMessage);
-    expect(console.error).toHaveBeenCalled();
+    expect(logSpy).toHaveBeenCalledWith(mockCustomMessage);
+    expect(errorSpy).toHaveBeenCalled();
   });
 });
 
 describe('getProject', () => {
   it('should return the project ID', () => {
     const mockProjectId = 'PROJECT_ID';
-    (getVariable as jest.Mock).mockReturnValue(mockProjectId);
+    (getVariable as Mock).mockReturnValue(mockProjectId);
 
     const result = getProject();
 
@@ -89,13 +94,12 @@ describe('getProject', () => {
 describe('getWebApi', () => {
   it('should create a WebApi instance', () => {
     const mock = 'mock-string';
-    (getVariable as jest.Mock).mockReturnValue(mock);
-    (createWebApi as jest.Mock).mockReturnValue('mock-web-api');
+    (getVariable as Mock).mockReturnValue(mock);
+    (createWebApi as Mock).mockReturnValue('mock-web-api');
 
     const result = getWebApi({});
 
     expect(getVariable).toHaveBeenCalledWith('SYSTEM_TEAMFOUNDATIONCOLLECTIONURI');
-
     expect(createWebApi).toHaveBeenCalledWith(mock, mock, {});
     expect(result).toBe('mock-web-api');
   });
@@ -117,10 +121,10 @@ describe('setReleaseVariable', () => {
         [mockVariableName]: {}
       }
     };
-    (createWebApi as jest.Mock).mockReturnValue('mock-web-api');
-    (getVariable as jest.Mock).mockReturnValue(mockProject);
-    (setVariable as jest.Mock).mockReturnValue(undefined);
-    (setReleaseVariableFromApi as jest.Mock).mockReturnValue(mockRelease);
+    (createWebApi as Mock).mockReturnValue('mock-web-api');
+    (getVariable as Mock).mockReturnValue(mockProject);
+    (setVariable as Mock).mockReturnValue(undefined);
+    (setReleaseVariableFromApi as Mock).mockReturnValue(mockRelease);
 
     const result = await setReleaseVariable(mockReleaseId, mockVariableName, mockVariableValue);
 
@@ -142,10 +146,10 @@ describe('setReleaseVariable', () => {
     const mockVariableName = 'VAR_NAME';
     const mockVariableValue = 'some value';
     const mockError = new Error('Error setting release variable');
-    (createWebApi as jest.Mock).mockReturnValue('mock-web-api');
-    (getVariable as jest.Mock).mockReturnValue('PROJECT_ID');
-    (setVariable as jest.Mock).mockReturnValue(undefined);
-    (setReleaseVariableFromApi as jest.Mock).mockRejectedValue(mockError);
+    (createWebApi as Mock).mockReturnValue('mock-web-api');
+    (getVariable as Mock).mockReturnValue('PROJECT_ID');
+    (setVariable as Mock).mockReturnValue(undefined);
+    (setReleaseVariableFromApi as Mock).mockRejectedValue(mockError);
 
     await expect(setReleaseVariable(mockReleaseId, mockVariableName, mockVariableValue)).rejects.toThrow(
       mockError.message
